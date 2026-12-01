@@ -138,13 +138,26 @@ them as unreviewed until you enable one and run `just check`.
   `den.hosts` + `den.homes`.
 - `with pkgs;` is used inside `home.packages` / `environment.systemPackages`
   lists; prefer `inherit` elsewhere.
-- Format with `just fmt` (nixfmt + statix via treefmt). Do **not** add
-  `deadnix`/`nixf-diagnose`: both report a lambda arg used only in an attribute
-  path (`{ system, ... }: { system.x = 1; }`) as unused — den disables them in
-  its own formatter for that reason.
-- Format with `just fmt` (nixfmt + statix via treefmt). Commit messages:
-  `type: summary` (`feat`, `fix`, `chore`, `docs`) — history is mixed, keep new
-  commits clean.
+- **Keep the namespace bindings** (`{ system, ... }:` in `modules/system/*`,
+  `{ shell, ... }:` in `modules/shell/*`, …). They are the handle that
+  `inputs.den.namespace "<name>" false` publishes
+  (`_module.args.<name> = den.ful.<name>`), and they are what allows a file to
+  reference a sibling aspect (`desktop.plasma.includes = [ desktop.sddm … ]`).
+  Most files only *define* `ns.<aspect> = …` and would work without the binding,
+  because `den.namespace` also registers the alias option `config.<name>` →
+  `den.ful.<name>`. Do not strip them anyway:
+  - `deadnix` and `nixf-diagnose` report them as unused, but that is a **false
+    positive**: they don't count a lambda arg used only in an attribute path
+    (`{ system, ... }: { system.x = 1; };` reports `system` unused). The same
+    blind spot makes `__findFile` look unused wherever `<aspect/path>` is used.
+    den disables both tools in its own `checkmate` formatter for this reason.
+  - They match den's documented style (`{ eg, ... }: { eg.vim = …; }`), and a
+    file that later needs to read the namespace then needs no signature change.
+- Format with `just fmt` (nixfmt + statix via treefmt). Do not add
+  `deadnix`/`nixf-diagnose` (see above). If formatting seems to do nothing, the
+  treefmt cache is stale: `nix run .#formatter.x86_64-linux -- --no-cache`.
+- Commit messages: `type: summary` (`feat`, `fix`, `chore`, `docs`) — history is
+  mixed, keep new commits clean.
 
 ## Recipes
 
