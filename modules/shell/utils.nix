@@ -26,11 +26,11 @@
           enableNushellIntegration = true;
         };
 
-        broot = {
-          enable = true;
-          enableFishIntegration = true;
-          enableNushellIntegration = true;
-        };
+        # broot = {
+        # enable = true;
+        # enableFishIntegration = true;
+        # enableNushellIntegration = true;
+        # };
 
         direnv = {
           enable = true;
