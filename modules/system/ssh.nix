@@ -11,6 +11,7 @@
       enableFishIntegration = true;
       enableNushellIntegration = true;
       keys = [ "id_ed25519" ];
+      extraFlags = [ "--immediate -q" ];
     };
   };
 }
